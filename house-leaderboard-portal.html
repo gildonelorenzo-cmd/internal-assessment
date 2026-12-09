@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>House Leaderboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBM•••••••••••••••••••••••••••••••",
+  authDomain: "housesproject-cb92e.firebaseapp.com",
+  databaseURL: "https://housesproject-cb92e-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "housesproject-cb92e",
+  storageBucket: "housesproject-cb92e.appspot.com",
+  messagingSenderId: "643241335908",
+  appId: "1:643241335908:web:c3cbbee89beb0185f8d371",
+  measurementId: "G-Q1Z380QK03"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+</script>
+
+<style>
+/* colors come from the school logo: navy #151a30 and green #43a435 */
+:root {
+  --footer-height: 88px;
+  --bg: #f3f4f7;
+  --bg-solid: #f3f4f7;
+  --surface: #ffffff;
+  --fill: #eef0f4;
+  --text: #151a30;
+  --text-2: #565d70;
+  --on-bg: #151a30;
+  --on-bg-2: #565d70;
+  --line: rgba(21, 26, 48, 0.12);
+  --accent: #2e7d24;
+  --accent-text: #ffffff;
+  --danger: #b42318;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-text: #151a30;
+  --focus: #2563eb;
+  --shadow: 0 1px 2px rgba(21, 26, 48, 0.06), 0 8px 24px rgba(21, 26, 48, 0.07);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --display: var(--font);
+  --radius: 18px;
+  color-scheme: light;
+}
+
+body.dark {
+  --bg: #0e1116;
+  --bg-solid: #0e1116;
+  --surface: #181c24;
+  --fill: #232833;
+  --text: #f1f3f7;
+  --text-2: #a3acbb;
+  --on-bg: #f1f3f7;
+  --on-bg-2: #a3acbb;
+  --line: rgba(255, 255, 255, 0.1);
+  --accent: #5cc14a;
+  --accent-text: #08210a;
+  --danger: #ff8a7a;
+  --glass: rgba(30, 34, 43, 0.72);
+  --glass-text: #f1f3f7;
+  --focus: #6ea8ff;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+body.christmas {
+  --bg: #8b1a1a;
+  --bg-solid: #8b1a1a;
+  --surface: #fffaf3;
+  --fill: #f6e9df;
+  --text: #2b0b0b;
+  --text-2: #6e3d3d;
+  --on-bg: #ffffff;
+  --on-bg-2: #f6dede;
+  --line: rgba(43, 11, 11, 0.12);
+  --accent: #1d6b38;
+  --accent-text: #ffffff;
+  --danger: #b42318;
+  --glass: rgba(255, 255, 255, 0.16);
+  --glass-text: #ffffff;
+  --focus: #ffd166;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color-scheme: light;
+}
+
+body.arcade {
+  --bg: #07070c;
+  --bg-solid: #07070c;
+  --surface: #11111b;
+  --fill: #1c1c2b;
+  --text: #eafff1;
+  --text-2: #7fe0a3;
+  --on-bg: #00ffff;
+  --on-bg-2: #7fe0a3;
+  --line: rgba(0, 255, 102, 0.25);
+  --accent: #00ff66;
+  --accent-text: #001a0a;
+  --danger: #ff6b8f;
+  --glass: rgba(17, 17, 27, 0.85);
+  --glass-text: #00ff66;
+  --focus: #00ffff;
+  --shadow: none;
+  --display: "Press Start 2P", monospace;
+  --radius: 0px;
+  color-scheme: dark;
+}
+
+body.hype {
+  --bg: linear-gradient(160deg, #160404, #2a0b02);
+  --bg-solid: #1f0803;
+  --surface: #241008;
+  --fill: #3a1a0c;
+  --text: #ffffff;
+  --text-2: #ffcf8a;
+  --on-bg: #ffffff;
+  --on-bg-2: #ffcf8a;
+  --line: rgba(255, 170, 0, 0.3);
+  --accent: #ffaa00;
+  --accent-text: #1a0800;
+  --danger: #ff8a7a;
+  --glass: rgba(36, 16, 8, 0.78);
+  --glass-text: #ffaa00;
+  --focus: #ffd700;
+  --shadow: 0 0 24px rgba(255, 170, 0, 0.12);
+  --display: Impact, "Arial Black", sans-serif;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+body.halloween {
+  /* moon at the top middle, where no text sits on any screen */
+  --bg:
+    radial-gradient(circle at 50% 52px, #ffe6b3 0 34px, rgba(255, 214, 140, 0.18) 35px 80px, transparent 81px),
+    linear-gradient(180deg, #2b1745 0%, #150b22 60%, #0d0714 100%);
+  --bg-solid: #0d0714;
+  --surface: #21142e;
+  --fill: #33224a;
+  --text: #fff3e6;
+  --text-2: #f5b77e;
+  --on-bg: #fff3e6;
+  --on-bg-2: #d2bff0;
+  --line: rgba(255, 122, 26, 0.3);
+  --accent: #ff7a1a;
+  --accent-text: #1a0a00;
+  --danger: #ff8f80;
+  --glass: rgba(33, 20, 46, 0.8);
+  --glass-text: #ffa04d;
+  --focus: #ffd166;
+  --shadow: 0 0 24px rgba(255, 122, 26, 0.1);
+  color-scheme: dark;
+}
+
+/* the orange take on halloween: pumpkin background, dark cards, black bats */
+body.pumpkin {
+  --bg: linear-gradient(180deg, #ff9a33 0%, #ff7a1a 50%, #f26a0f 100%);
+  --bg-solid: #f26a0f;
+  --surface: #1c0f08;
+  --fill: #2e1a0e;
+  --text: #fff1e0;
+  --text-2: #ffb070;
+  --on-bg: #1a0a00;
+  --on-bg-2: #2e1300;
+  --line: rgba(0, 0, 0, 0.25);
+  --accent: #ff7a1a;
+  --accent-text: #1a0a00;
+  --danger: #ff8f80;
+  --glass: rgba(28, 15, 8, 0.82);
+  --glass-text: #ffa04d;
+  --focus: #ffffff;
+  --shadow: 0 8px 24px rgba(80, 25, 0, 0.35);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  background-attachment: fixed;
+  color: var(--on-bg);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+#snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+#theme-picker {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  z-index: 50;
+}
+
+/* arrow drawn here because the select's own arrow is hidden (appearance: none) */
+#theme-picker::after {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--glass-text);
+  border-bottom: 2px solid var(--glass-text);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.glass {
+  background: var(--glass);
+  color: var(--glass-text);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+#mode-toggle {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+  padding: 0 38px 0 16px;
+  border-radius: 22px;
+  font: 600 15px var(--font);
+  cursor: pointer;
+}
+#mode-toggle option { background: #fff; color: #151a30; }
+
+.view {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 96px 24px calc(var(--footer-height) + 24px);
+  box-sizing: border-box;
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--on-bg);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-bg-2);
+}
+
+.lede {
+  margin: 8px 0 0;
+  color: var(--on-bg-2);
+}
+
+#home-view {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.home-inner {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.portal-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.portal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 150px;
+  padding: 20px 44px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.portal-card:hover { transform: translateY(-2px); }
+.portal-card:active { transform: scale(0.98); }
+
+.portal-card .card-title { margin-top: auto; font-family: var(--display); font-size: 20px; font-weight: 600; }
+.portal-card .card-desc { font-size: 15px; color: var(--text-2); }
+
+.portal-card .chevron {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--text-2);
+  border-right: 2px solid var(--text-2);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.mascot-stack { display: flex; margin-bottom: 12px; }
+.mascot-stack img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--surface);
+  margin-right: -8px;
+}
+
+.admin-glyph {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+/* three short lines, reads as "settings" without needing an icon font */
+.admin-glyph::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 11px;
+  height: 14px;
+  background:
+    linear-gradient(var(--text-2), var(--text-2)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--text-2), var(--text-2)) 0 6px / 100% 2px no-repeat,
+    linear-gradient(var(--text-2), var(--text-2)) 0 12px / 100% 2px no-repeat;
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.view-header .lede { margin: 0; font-size: 15px; }
+
+#standings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 16px 20px;
+  border: 3px solid var(--house);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.rank-label {
+  margin-bottom: 12px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.team-card.leader .rank-label {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.team-card img {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.team-card h3 {
+  margin: 12px 0 0;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.score {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.score .unit { font-family: var(--font); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+
+.gap { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
+
+.team-note {
+  margin: 12px 0 0;
+  padding: 4px 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* leaderboard screen: scores take the top 65%, today's menu the bottom 35%.
+   a row is never smaller than its content, so if the menu needs more than 35%
+   it takes the spare room from the scores, and if neither fits the page scrolls.
+   the height has to be fixed for the 65/35 split to work */
+#leaderboard {
+  display: grid;
+  grid-template-rows: 65fr 35fr;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+}
+.scores-area {
+  padding: 84px 24px 16px;
+  box-sizing: border-box;
+}
+.menu-area {
+  display: flex;
+  padding: 0 24px calc(var(--footer-height) + 8px);
+  box-sizing: border-box;
+}
+
+.menu-card {
+  flex: 1;
+  padding: 18px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.menu-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.menu-eyebrow {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.menu-head h2 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.15; }
+.menu-date { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-2); }
+
+/* one tile per dish, as many across as fit, stretched to fill the row */
+.menu-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.menu-list li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px 10px 20px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.menu-list li::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.dish-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.dish-name { font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.menu-message { margin: 0; font-size: 17px; color: var(--text-2); }
+
+.panel {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.panel h1 { color: var(--text); font-size: 28px; }
+.panel h2 { margin: 0; font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--text); }
+.panel + .panel { margin-top: 16px; }
+#menu-file-status { margin-top: 4px; }
+
+.file-field { padding: 6px 8px; }
+.file-field::file-selector-button {
+  min-height: 32px;
+  margin-right: 12px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+.menu-result { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--text-2); }
+.menu-result.error { color: var(--danger); }
+
+.video-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.video-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.video-list li:last-child { border-bottom: 1px solid var(--line); }
+.video-name { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.video-meta { display: block; font-size: 13px; color: var(--text-2); }
+.btn.armed { background: var(--danger); color: #ffffff; }
+
+/* the totem's video break covers everything, footer and theme picker included */
+.video-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+}
+.video-stage video { width: 100%; height: 100%; object-fit: contain; }
+.panel .lede { color: var(--text-2); font-size: 15px; }
+
+.gate { max-width: 420px; }
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text);
+  font: 16px var(--font);
+}
+.field::placeholder { color: var(--text-2); opacity: 1; }
+
+.field-label { display: block; margin: 24px 0 8px; font-size: 15px; font-weight: 600; }
+
+#admin-pwd-error { margin: 8px 0 0; color: var(--danger); font-size: 15px; font-weight: 600; }
+
+.admin-head, .admin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1.3fr);
+  gap: 12px;
+  align-items: center;
+}
+.admin-head {
+  margin-top: 24px;
+  padding-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.admin-row { padding: 12px 0; border-top: 1px solid var(--line); }
+
+.house { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.house img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.house-name { display: block; font-size: 17px; font-weight: 600; }
+.house-name::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--house);
+  vertical-align: middle;
+}
+.house-current { display: block; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.house-current.invalid { color: var(--danger); font-weight: 600; }
+
+.score-input { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+
+.btn {
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  font: 600 16px var(--font);
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: var(--accent-text); }
+.btn-secondary { background: var(--fill); color: var(--text); }
+
+/* floating footer: no bar, just a fade so scrolled content doesn't fight the controls */
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: var(--footer-height);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 24px;
+  box-sizing: border-box;
+  background: linear-gradient(to top, var(--bg-solid) 45%, transparent);
+  pointer-events: none;
+}
+footer button { pointer-events: auto; }
+
+.footer-right { display: flex; gap: 8px; flex-shrink: 0; }
+
+#refresh-button, #home-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font: 600 15px var(--font);
+  cursor: pointer;
+}
+
+.spin-animation { animation: buttonSpin 0.6s ease-in-out; }
+@keyframes buttonSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--footer-height) + 8px);
+  z-index: 60;
+  max-width: calc(100% - 48px);
+  padding: 12px 18px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* theme touches beyond the color tokens */
+body.arcade h1 { font-size: 22px; font-weight: 400; letter-spacing: 0; line-height: 1.5; }
+body.arcade .panel h1 { font-size: 18px; }
+body.arcade .portal-card .card-title { font-size: 14px; font-weight: 400; }
+body.arcade .panel h2 { font-size: 15px; font-weight: 400; }
+body.arcade .menu-head h2 { font-weight: 400; }
+body.arcade .team-card { border: 2px solid var(--house); box-shadow: 4px 4px 0 #ff0055; }
+body.arcade .team-card h3 { font-size: 13px; font-weight: 400; }
+body.arcade .score { margin-top: 8px; font-size: 20px; font-weight: 400; letter-spacing: 0; }
+body.arcade .rank-label { font-size: 12px; font-weight: 400; letter-spacing: 0; }
+body.arcade .team-card img, body.arcade .house img, body.arcade .mascot-stack img,
+body.arcade .btn, body.arcade .field, body.arcade .team-note,
+body.arcade .file-field::file-selector-button { border-radius: 0; }
+body.arcade .menu-list li, body.arcade .menu-list li::before { border-radius: 0; }
+body.arcade .menu-head h2 { font-size: 18px; }
+
+body.hype h1, body.hype .team-card h3, body.hype .portal-card .card-title,
+body.hype .menu-head h2, body.hype .panel h2 { font-weight: 400; text-transform: uppercase; letter-spacing: 0.02em; }
+body.hype .score { font-weight: 400; letter-spacing: 0.01em; }
+body.hype .rank-label { font-size: 16px; font-weight: 400; }
+body.hype .team-card.leader { box-shadow: 0 0 32px rgba(255, 170, 0, 0.3); }
+body.hype .team-card img { border-radius: 50%; }
+
+/* the spooky font only on big headings, names and scores stay readable */
+body.halloween h1, body.halloween .portal-card .card-title,
+body.pumpkin h1, body.pumpkin .portal-card .card-title,
+body.halloween .menu-head h2, body.pumpkin .menu-head h2,
+body.halloween .panel h2, body.pumpkin .panel h2 { font-family: Creepster, var(--font); font-weight: 400; letter-spacing: 0.04em; }
+body.halloween .team-card.leader, body.pumpkin .team-card.leader { box-shadow: 0 0 32px rgba(255, 122, 26, 0.35); }
+
+/* tablets and narrow windows */
+@media (max-width: 899px) {
+  #standings { grid-template-columns: repeat(2, 1fr); max-width: 640px; margin: 0 auto; }
+  .view-header { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .menu-card { width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box; }
+}
+
+/* phones, portrait */
+@media (max-width: 700px) {
+  :root { --footer-height: 76px; }
+
+  #theme-picker { top: 16px; left: 16px; }
+  .view { padding: 84px 16px calc(var(--footer-height) + 16px); }
+
+  h1 { font-size: 28px; }
+  body.arcade h1 { font-size: 16px; }
+
+  .portal-menu { grid-template-columns: 1fr; gap: 12px; margin-top: 24px; }
+  .portal-card { min-height: 0; }
+
+  /* smaller moon, pushed into the corner so it doesn't crowd the heading */
+  body.halloween {
+    --bg:
+      radial-gradient(circle at 93% 3%, #ffe6b3 0 20px, rgba(255, 214, 140, 0.16) 21px 46px, transparent 47px),
+      linear-gradient(180deg, #2b1745 0%, #150b22 60%, #0d0714 100%);
+  }
+
+  /* the heading sits on the same row as the theme dropdown */
+  .scores-area { padding: 16px 16px 12px; }
+  .menu-area { padding: 0 16px calc(var(--footer-height) + 8px); }
+  .menu-card { padding: 12px 14px 14px; }
+  .menu-head { margin-bottom: 10px; }
+  .menu-head h2 { font-size: 22px; }
+  body.arcade .menu-head h2 { font-size: 14px; }
+  .menu-date { font-size: 14px; }
+  .menu-list { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 8px; }
+  .menu-list li { padding: 7px 10px 7px 16px; }
+  .menu-list li::before { left: 6px; top: 8px; bottom: 8px; }
+  .dish-name { font-size: 15px; }
+  .view-header {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    min-height: 44px;
+    padding-left: 150px;
+    margin-bottom: 20px;
+  }
+  .view-header h1 { font-size: 22px; }
+  body.arcade .view-header h1 { font-size: 13px; }
+  .view-header .lede { font-size: 13px; }
+  #standings { gap: 12px; }
+  .team-card { padding: 18px 10px 16px; }
+  .team-card img { width: 72px; height: 72px; border-radius: 16px; }
+  .score { font-size: 28px; }
+  body.arcade .score { font-size: 16px; }
+  body.arcade .team-card h3 { font-size: 12px; }
+
+  .panel { padding: 20px 16px; }
+  .panel h1 { font-size: 24px; }
+  body.arcade .panel h1 { font-size: 16px; }
+
+  /* the table doesn't fit, so each house becomes a small block:
+     name + points on one line, note underneath */
+  .admin-head { display: none; }
+  .admin-row {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    grid-template-areas: "house change" "note note";
+    gap: 8px 10px;
+  }
+  .admin-row .house { grid-area: house; }
+  .admin-row .score-input { grid-area: change; }
+  .admin-row .note-input { grid-area: note; }
+  .house img { width: 36px; height: 36px; }
+  .actions .btn-primary { flex: 1; }
+
+  footer { padding: 0 16px; }
+  #refresh-button, #home-button { padding: 0 14px; }
+}
+
+/* portrait screens: compact score cards (mascot and rank side by side) so the
+   scores fit in the top 65% and the menu stays in view */
+@media (max-width: 899px) and (orientation: portrait) {
+  .team-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+    padding: 12px 12px 14px;
+    text-align: left;
+  }
+  .team-card img { grid-column: 1; grid-row: 1; width: 56px; height: 56px; border-radius: 14px; }
+  .team-card .rank-label { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
+  .team-card h3, .team-card .score, .team-card .gap, .team-card .team-note { grid-column: 1 / -1; justify-self: start; }
+  .team-card h3 { margin-top: 8px; }
+  .team-card .score { margin-top: 2px; font-size: 28px; }
+  .team-card .team-note { margin-top: 8px; }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .team-card { padding: 10px 10px 12px; column-gap: 8px; }
+  .team-card img { width: 44px; height: 44px; border-radius: 12px; }
+  .team-card h3 { margin-top: 6px; font-size: 16px; }
+  .team-card .score { font-size: 24px; }
+  .team-card .gap { margin-top: 2px; font-size: 12px; }
+  .team-card .team-note { margin-top: 6px; font-size: 12px; }
+  body.arcade .team-card .score { font-size: 15px; }
+}
+
+/* short phones (iPhone SE size) need a little less spacing to keep the split */
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 700px) {
+  .scores-area { padding-bottom: 6px; }
+  .view-header { margin-bottom: 10px; }
+  #standings { gap: 8px; }
+  .team-card { padding: 8px 10px 10px; }
+  .team-card h3 { margin-top: 4px; }
+}
+
+/* phones, landscape: short screen, so everything gets tighter and the
+   leaderboard goes to one row of four */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --footer-height: 68px; }
+
+  #theme-picker { top: 12px; left: 16px; }
+  .view { padding: 68px 24px calc(var(--footer-height) + 12px); }
+
+  #home-view { padding-top: 64px; }
+  h1 { font-size: 24px; }
+  .portal-menu { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+  .mascot-stack, .admin-glyph { margin-bottom: 8px; }
+
+  .scores-area { padding: 68px 24px 12px; }
+  .menu-area { padding: 0 24px calc(var(--footer-height) + 8px); }
+  .menu-head h2 { font-size: 22px; }
+  .dish-name { font-size: 16px; }
+  .view-header { flex-direction: row; align-items: flex-end; justify-content: space-between; min-height: 0; padding-left: 0; max-width: none; margin-bottom: 12px; }
+  .view-header h1 { font-size: 24px; }
+  body.arcade .view-header h1 { font-size: 16px; }
+  .view-header .lede { font-size: 15px; }
+  #standings { grid-template-columns: repeat(4, 1fr); max-width: none; gap: 10px; }
+  .team-card { padding: 14px 8px 12px; }
+  .rank-label { margin-bottom: 8px; }
+  .team-card img { width: 56px; height: 56px; border-radius: 12px; }
+  .team-card h3 { margin-top: 8px; font-size: 15px; }
+  .score { font-size: 22px; }
+  body.arcade .score { font-size: 14px; }
+  .team-note { margin-top: 8px; font-size: 12px; }
+
+  .panel { padding: 16px 20px; }
+  .panel h1 { font-size: 22px; }
+
+  /* wide enough for the table again */
+  .admin-head { display: grid; margin-top: 12px; }
+  .admin-row { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1.3fr); grid-template-areas: none; gap: 10px; padding: 8px 0; }
+  .admin-row .house, .admin-row .score-input, .admin-row .note-input { grid-area: auto; }
+  .actions { margin-top: 12px; }
+  .actions .btn-primary { flex: 0 1 auto; }
+
+  footer { padding: 0 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="theme-picker">
+  <label for="mode-toggle" class="visually-hidden">Theme</label>
+  <select id="mode-toggle" class="glass">
+    <option value="light">Light</option>
+    <option value="dark">Dark</option>
+    <option value="christmas">Christmas</option>
+    <option value="arcade">Arcade</option>
+    <option value="hype">Hype</option>
+    <option value="halloween">Halloween</option>
+    <option value="pumpkin">Pumpkin</option>
+  </select>
+</div>
+
+<canvas id="snow-canvas"></canvas>
+
+
+<main id="home-view" class="view">
+  <div class="home-inner">
+    <p class="eyebrow">2026 Sports Day</p>
+    <h1>House Leaderboard</h1>
+    <p class="lede">Live standings for Acrobats, Quicksilver, Druids and Bravehearts.</p>
+    <div class="portal-menu">
+      <button class="portal-card" onclick="navigateTo('leaderboard')">
+        <span class="mascot-stack" aria-hidden="true">
+          <img src="project/acrobats.jpeg" alt="">
+          <img src="project/quicksilver.jpeg" alt="">
+          <img src="project/druids.jpeg" alt="">
+          <img src="project/bravehearts.jpeg" alt="">
+        </span>
+        <span class="card-title">Leaderboard</span>
+        <span class="card-desc">See who's leading</span>
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+      <button class="portal-card" onclick="navigateTo('admin-gate')">
+        <span class="admin-glyph" aria-hidden="true"></span>
+        <span class="card-title">Admin</span>
+        <span class="card-desc">Update points and notes</span>
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</main>
+
+
+<main id="leaderboard" class="view hidden">
+  <section class="scores-area">
+    <div class="view-header">
+      <h1>Standings</h1>
+      <p id="updated" class="lede" aria-live="polite"></p>
+    </div>
+    <ol id="standings"></ol>
+  </section>
+  <section class="menu-area" aria-label="Today's menu">
+    <div class="menu-card">
+      <div class="menu-head">
+        <div>
+          <p class="menu-eyebrow">Today's Menu</p>
+          <h2 id="menu-day">Today</h2>
+        </div>
+        <p id="menu-date" class="menu-date"></p>
+      </div>
+      <ul id="menu-list" class="menu-list"></ul>
+      <p id="menu-message" class="menu-message">Loading the menu...</p>
+    </div>
+  </section>
+</main>
+
+
+<main id="admin-gate" class="view hidden">
+  <div class="panel gate">
+    <h1>Admin</h1>
+    <p class="lede">Enter the admin password to update points.</p>
+    <label for="admin-pwd-input" class="field-label">Password</label>
+    <input type="password" id="admin-pwd-input" class="field" autocomplete="current-password">
+    <p id="admin-pwd-error" class="hidden" role="alert">Incorrect password. Try again.</p>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="navigateTo('home')">Cancel</button>
+      <button class="btn btn-primary" onclick="verifyAdminAccess()">Continue</button>
+    </div>
+  </div>
+</main>
+
+
+<main id="admin-view" class="view hidden">
+  <div class="panel">
+    <h1>Update Points</h1>
+    <p class="lede">Enter a change like +50 or -15. Notes show under the house on the leaderboard.</p>
+
+    <div class="admin-head" aria-hidden="true">
+      <span>House</span>
+      <span>Change</span>
+      <span>Note</span>
+    </div>
+
+    <div class="admin-row" style="--house: #59b300">
+      <div class="house">
+        <img src="project/acrobats.jpeg" alt="">
+        <div>
+          <span class="house-name">Acrobats</span>
+          <span class="house-current" id="admin-acrobats-current"></span>
+        </div>
+      </div>
+      <input type="text" id="admin-acrobats" class="field score-input" placeholder="+0" aria-label="Acrobats points change">
+      <input type="text" id="admin-acrobats-note" class="field note-input" maxlength="200" placeholder="Note, e.g. Won the relay" aria-label="Acrobats note">
+    </div>
+    <div class="admin-row" style="--house: #ff4d4d">
+      <div class="house">
+        <img src="project/quicksilver.jpeg" alt="">
+        <div>
+          <span class="house-name">Quicksilver</span>
+          <span class="house-current" id="admin-quicksilver-current"></span>
+        </div>
+      </div>
+      <input type="text" id="admin-quicksilver" class="field score-input" placeholder="+0" aria-label="Quicksilver points change">
+      <input type="text" id="admin-quicksilver-note" class="field note-input" maxlength="200" placeholder="Note, e.g. Basketball cup" aria-label="Quicksilver note">
+    </div>
+    <div class="admin-row" style="--house: #0073e6">
+      <div class="house">
+        <img src="project/druids.jpeg" alt="">
+        <div>
+          <span class="house-name">Druids</span>
+          <span class="house-current" id="admin-druids-current"></span>
+        </div>
+      </div>
+      <input type="text" id="admin-druids" class="field score-input" placeholder="+0" aria-label="Druids points change">
+      <input type="text" id="admin-druids-note" class="field note-input" maxlength="200" placeholder="Note, e.g. Trivia sweep" aria-label="Druids note">
+    </div>
+    <div class="admin-row" style="--house: #ffcc00">
+      <div class="house">
+        <img src="project/bravehearts.jpeg" alt="">
+        <div>
+          <span class="house-name">Bravehearts</span>
+          <span class="house-current" id="admin-bravehearts-current"></span>
+        </div>
+      </div>
+      <input type="text" id="admin-bravehearts" class="field score-input" placeholder="+0" aria-label="Bravehearts points change">
+      <input type="text" id="admin-bravehearts-note" class="field note-input" maxlength="200" placeholder="Note, e.g. Rugby win 3-2" aria-label="Bravehearts note">
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="navigateTo('home')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveScores()">Publish Scores</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Daily Menu</h2>
+    <p class="lede">Upload the chef's Excel sheet (.xlsx). Each tab is a month, with dates in the first column and the dishes next to them.</p>
+    <p id="menu-file-status" class="lede"></p>
+    <label for="menu-file" class="field-label">Menu sheet</label>
+    <input type="file" id="menu-file" class="field file-field" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <p id="menu-upload-result" class="menu-result" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="uploadMenu()">Upload Menu</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Totem Videos</h2>
+    <p class="lede">Up to 30 seconds each, as MP4 or MOV (H.264). The totem plays them one at a time, muted, between 30-second leaderboard screens.</p>
+    <ul id="video-list" class="video-list"></ul>
+    <p id="video-empty" class="lede">No videos uploaded yet.</p>
+    <label for="video-file" class="field-label">Video</label>
+    <input type="file" id="video-file" class="field file-field" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime">
+    <p id="video-upload-result" class="menu-result" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button id="video-upload-button" class="btn btn-primary" onclick="uploadVideo()">Upload Video</button>
+    </div>
+  </div>
+</main>
+
+
+<footer>
+  <div class="footer-right">
+    <button id="refresh-button" class="glass hidden" onclick="manualRefresh()">Refresh</button>
+    <button id="home-button" class="glass hidden" onclick="navigateTo('home')">Home</button>
+  </div>
+</footer>
+
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+<div id="video-stage" class="video-stage hidden">
+  <video id="video-player" muted playsinline preload="auto"></video>
+</div>
+
+
+<script>
+let teams = [
+  { id: "acrobats", name: "Acrobats", color: "#59b300", score: 0, note: "" },
+  { id: "quicksilver", name: "Quicksilver", color: "#ff4d4d", score: 0, note: "" },
+  { id: "druids", name: "Druids", color: "#0073e6", score: 0, note: "" },
+  { id: "bravehearts", name: "Bravehearts", color: "#ffcc00", score: 0, note: "" }
+];
+
+const teamImages = {
+  acrobats: "project/acrobats.jpeg",
+  quicksilver: "project/quicksilver.jpeg",
+  druids: "project/druids.jpeg",
+  bravehearts: "project/bravehearts.jpeg"
+};
+
+let currentMode = "light";
+let lastUpdated = null;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// notes are typed by whoever has the password, so don't let them inject html
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function rankLabel(rank) {
+  if (currentMode === "arcade") return `Rank ${rank}`;
+  if (currentMode === "hype") return rank === 1 ? "Champ" : `#${rank}`;
+  return ["1st", "2nd", "3rd", "4th"][rank - 1];
+}
+
+function renderLeaderboard() {
+  const list = document.getElementById("standings");
+  list.innerHTML = "";
+  teams.sort((a, b) => b.score - a.score);
+  const top = teams[0].score;
+  const leaders = teams.filter(t => t.score === top).length;
+
+  teams.forEach(team => {
+    // tied houses share a rank
+    const rank = 1 + teams.filter(t => t.score > team.score).length;
+    let gap = `${top - team.score} pts behind`;
+    if (rank === 1) gap = leaders > 1 ? "Tied for 1st" : "Leading";
+
+    const card = document.createElement("li");
+    card.className = rank === 1 ? "team-card leader" : "team-card";
+    card.style.setProperty("--house", team.color);
+    card.innerHTML = `
+      <div class="rank-label">${rankLabel(rank)}</div>
+      <img src="${teamImages[team.id]}" alt="">
+      <h3>${team.name}</h3>
+      <p class="score">${team.score}<span class="unit"> pts</span></p>
+      <p class="gap">${gap}</p>
+      ${team.note ? `<p class="team-note">${escapeHTML(team.note)}</p>` : ""}
+    `;
+    list.appendChild(card);
+  });
+
+  document.getElementById("updated").textContent = lastUpdated
+    ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+    : "Connecting...";
+}
+
+function applySnapshot(snapshot) {
+  if (snapshot.exists()) {
+    const data = snapshot.val();
+    teams.forEach(t => {
+      if (data[t.id] === undefined) return;
+      if (typeof data[t.id] === "object") {
+        t.score = data[t.id].score || 0;
+        t.note = data[t.id].note || "";
+      } else {
+        // older entries were saved as just a number
+        t.score = data[t.id];
+        t.note = "";
+      }
+    });
+  }
+  lastUpdated = new Date();
+}
+
+// Gets the latest scores and notes. With no callback it redraws the
+// leaderboard, otherwise it runs the callback (used by the admin panel).
+function loadFromFirebase(onComplete) {
+  db.ref("houseScores").once("value").then(snapshot => {
+    applySnapshot(snapshot);
+    onComplete ? onComplete() : renderLeaderboard();
+  }).catch(err => {
+    console.error("Could not read scores from Firebase:", err);
+    onComplete ? onComplete() : renderLeaderboard();
+  });
+}
+
+// keeps the leaderboard live while it's open, Refresh is just a backup
+db.ref("houseScores").on("value", snapshot => {
+  applySnapshot(snapshot);
+  if (!document.getElementById("leaderboard").classList.contains("hidden")) renderLeaderboard();
+}, err => console.error("Live updates stopped:", err));
+
+// goes through app.py, which only writes to Firebase for a signed-in admin
+function saveToFirebase() {
+  const data = {};
+  teams.forEach(t => {
+    data[t.id] = { score: t.score, note: t.note };
+  });
+  return fetch("/api/scores", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  }).then(res => {
+    if (!res.ok) {
+      const err = new Error(`Save failed with status ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+  });
+}
+
+// the server sends the date as 2026-10-19
+function dayParts(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const day = new Date(y, m - 1, d);
+  return {
+    weekday: day.toLocaleDateString([], { weekday: "long" }),
+    date: day.toLocaleDateString([], { day: "numeric", month: "long" })
+  };
+}
+
+const menuMessages = {
+  no_file: "The menu hasn't been added yet.",
+  none: "No menu for today.",
+  error: "Couldn't read the menu sheet."
+};
+
+// menu is the server's answer, or null if it couldn't be reached
+function renderMenu(menu) {
+  const list = document.getElementById("menu-list");
+  const message = document.getElementById("menu-message");
+  list.innerHTML = "";
+  const when = menu ? dayParts(menu.date) : { weekday: "Today", date: "" };
+  document.getElementById("menu-day").textContent = when.weekday;
+  document.getElementById("menu-date").textContent = when.date;
+
+  if (menu && menu.status === "ok") {
+    // headings is missing if the server is still on an older app.py
+    const headings = menu.headings || [];
+    menu.items.forEach((dish, i) => {
+      const li = document.createElement("li");
+      if (headings[i]) {
+        const heading = document.createElement("span");
+        heading.className = "dish-heading";
+        heading.textContent = headings[i];
+        li.appendChild(heading);
+      }
+      const name = document.createElement("span");
+      name.className = "dish-name";
+      name.textContent = dish;
+      li.appendChild(name);
+      list.appendChild(li);
+    });
+    message.classList.add("hidden");
+  } else {
+    message.textContent = menu ? menuMessages[menu.status] : "Couldn't load the menu.";
+    message.classList.remove("hidden");
+  }
+
+  const fileStatus = document.getElementById("menu-file-status");
+  if (!menu) fileStatus.textContent = "";
+  else if (menu.status === "no_file") fileStatus.textContent = "No menu sheet uploaded yet.";
+  else fileStatus.textContent = `Current sheet uploaded ${new Date(menu.updated * 1000).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.`;
+}
+
+function loadMenu() {
+  fetch("/api/menu", { cache: "no-store" })
+    .then(res => {
+      if (!res.ok) throw new Error(`Menu request failed with status ${res.status}`);
+      return res.json();
+    })
+    .then(renderMenu)
+    .catch(err => {
+      console.error("Could not load the menu:", err);
+      renderMenu(null);
+    });
+}
+
+// a screen left on all day still needs to move on to the next day's menu
+setInterval(() => {
+  if (!document.getElementById("leaderboard").classList.contains("hidden")) loadMenu();
+}, 10 * 60 * 1000);
+
+function showUploadResult(text, isError) {
+  const result = document.getElementById("menu-upload-result");
+  result.textContent = text;
+  result.classList.toggle("error", isError);
+}
+
+function uploadMenu() {
+  const input = document.getElementById("menu-file");
+  if (!input.files.length) {
+    showUploadResult("Choose the menu sheet first.", true);
+    return;
+  }
+  // app.py turns away anything over 2 MB, so say so before sending it
+  if (input.files[0].size > 2 * 1024 * 1024) {
+    showUploadResult("That file is over 2 MB. Save a smaller copy and try again.", true);
+    return;
+  }
+  const body = new FormData();
+  body.append("menu", input.files[0]);
+  showUploadResult("Uploading...", false);
+
+  fetch("/api/menu", { method: "POST", body })
+    .then(res => res.json().catch(() => ({})).then(data => ({ res, data })))
+    .then(({ res, data }) => {
+      if (!res.ok) {
+        showUploadResult(res.status === 401
+          ? "Your admin sign-in expired. Sign in again and upload again."
+          : data.error || "Couldn't upload the menu.", true);
+        return;
+      }
+      input.value = "";
+      renderMenu(data);
+      showUploadResult(data.status === "ok"
+        ? `Menu uploaded. Today: ${data.items.join(", ")}.`
+        : "Menu uploaded. It has nothing for today.", false);
+    })
+    .catch(err => {
+      console.error("Could not upload the menu:", err);
+      showUploadResult(`Upload failed (${err.name}: ${err.message}). Check the connection and try again.`, true);
+    });
+}
+
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add("hidden"), 4000);
+}
+
+function manualRefresh() {
+  const refreshBtn = document.getElementById("refresh-button");
+  refreshBtn.classList.add("spin-animation");
+  loadFromFirebase();
+  loadMenu();
+  setTimeout(() => {
+    refreshBtn.classList.remove("spin-animation");
+  }, 600);
+}
+
+// shows the current total under the house name, and what it'll become
+function showCurrent(t) {
+  const out = document.getElementById(`admin-${t.id}-current`);
+  const raw = document.getElementById(`admin-${t.id}`).value.trim();
+  const change = parseFloat(raw);
+  out.classList.toggle("invalid", raw !== "" && isNaN(change));
+  if (raw === "") out.textContent = `${t.score} pts now`;
+  else if (isNaN(change)) out.textContent = "Enter a number like +50";
+  else out.textContent = `${t.score} → ${t.score + change} pts`;
+}
+
+function showVideoResult(text, isError) {
+  const result = document.getElementById("video-upload-result");
+  result.textContent = text;
+  result.classList.toggle("error", isError);
+}
+
+function renderVideoList(videos) {
+  const list = document.getElementById("video-list");
+  list.innerHTML = "";
+  document.getElementById("video-empty").classList.toggle("hidden", videos.length > 0);
+  videos.forEach(v => {
+    const li = document.createElement("li");
+    const info = document.createElement("div");
+    const name = document.createElement("span");
+    name.className = "video-name";
+    name.textContent = v.name;
+    const meta = document.createElement("span");
+    meta.className = "video-meta";
+    meta.textContent = `${Math.round(v.duration)} seconds`;
+    info.append(name, meta);
+
+    // deleting can't be undone, so the first tap only asks
+    const del = document.createElement("button");
+    del.className = "btn btn-secondary";
+    del.textContent = "Delete";
+    del.addEventListener("click", () => {
+      if (!del.classList.contains("armed")) {
+        del.classList.add("armed");
+        del.textContent = "Tap again to delete";
+        setTimeout(() => { del.classList.remove("armed"); del.textContent = "Delete"; }, 4000);
+        return;
+      }
+      deleteVideo(v.id);
+    });
+    li.append(info, del);
+    list.appendChild(li);
+  });
+}
+
+function loadVideoList() {
+  fetch("/api/videos", { cache: "no-store" })
+    .then(res => res.json())
+    .then(data => renderVideoList(data.videos))
+    .catch(err => console.error("Could not load the videos:", err));
+}
+
+function deleteVideo(id) {
+  fetch(`/api/videos/${id}`, { method: "DELETE" })
+    .then(res => res.json().catch(() => ({})).then(data => ({ res, data })))
+    .then(({ res, data }) => {
+      if (!res.ok && res.status !== 404) {
+        showVideoResult(res.status === 401
+          ? "Your admin sign-in expired. Sign in again and try again."
+          : data.error || "Couldn't delete the video.", true);
+        return;
+      }
+      showVideoResult("Video deleted.", false);
+      loadVideoList();
+    })
+    .catch(err => {
+      console.error("Could not delete the video:", err);
+      showVideoResult("Can't reach the server. Check the connection and try again.", true);
+    });
+}
+
+// resolves to the length in seconds, or null if this browser can't read it
+// (the server checks again either way)
+function videoLength(file) {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const probe = document.createElement("video");
+    let timer = null;
+    const done = seconds => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      resolve(seconds);
+    };
+    probe.preload = "metadata";
+    probe.muted = true;
+    probe.onloadedmetadata = () => done(isFinite(probe.duration) ? probe.duration : null);
+    probe.onerror = () => done(null);
+    timer = setTimeout(() => done(null), 5000);
+    probe.src = url;
+  });
+}
+
+function uploadVideo() {
+  const input = document.getElementById("video-file");
+  const button = document.getElementById("video-upload-button");
+  if (!input.files.length) {
+    showVideoResult("Choose a video first.", true);
+    return;
+  }
+  const file = input.files[0];
+  if (file.size > 50 * 1024 * 1024) {
+    showVideoResult("That video is over 50 MB. Export a smaller copy and try again.", true);
+    return;
+  }
+  showVideoResult("Checking the video...", false);
+  button.disabled = true;
+
+  videoLength(file).then(seconds => {
+    if (seconds !== null && seconds > 30.5) {
+      button.disabled = false;
+      showVideoResult(`That video is ${Math.round(seconds)} seconds long. Videos can be up to 30 seconds, so trim it and try again.`, true);
+      return;
+    }
+    // XMLHttpRequest rather than fetch, so a big upload can show how far along it is
+    const body = new FormData();
+    body.append("video", file);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/videos");
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) showVideoResult(`Uploading... ${Math.round(e.loaded / e.total * 100)}%`, false);
+    };
+    xhr.onload = () => {
+      button.disabled = false;
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (err) { /* not json, handled below */ }
+      if (xhr.status === 401) {
+        showVideoResult("Your admin sign-in expired. Sign in again and upload again.", true);
+      } else if (xhr.status < 200 || xhr.status >= 300) {
+        showVideoResult(data.error || `Upload failed (status ${xhr.status}).`, true);
+      } else {
+        input.value = "";
+        renderVideoList(data.videos);
+        showVideoResult("Video uploaded. The totem will start playing it in the next break.", false);
+      }
+    };
+    xhr.onerror = () => {
+      button.disabled = false;
+      showVideoResult("Upload failed. Check the connection and try again.", true);
+    };
+    xhr.send(body);
+  });
+}
+
+// the totem opens the site as /?totem: there the leaderboard takes turns with
+// the uploaded videos, 30 seconds of leaderboard, then one video, and so on
+const totemMode = new URLSearchParams(location.search).has("totem");
+const LEADERBOARD_MS = 10 * 1000;
+// a video that stalls still has to give the screen back
+const VIDEO_LIMIT_MS = 35 * 1000;
+let cycleTimer = null;
+let videoLimitTimer = null;
+let videoTurn = 0;
+// bumped whenever the screen changes, so a slow answer from the server can't
+// start a video after someone has already moved on
+let cycleRun = 0;
+const stage = document.getElementById("video-stage");
+const player = document.getElementById("video-player");
+
+function startVideoCycle() {
+  clearTimeout(cycleTimer);
+  if (!totemMode || document.getElementById("leaderboard").classList.contains("hidden")) return;
+  cycleTimer = setTimeout(playNextVideo, LEADERBOARD_MS);
+}
+
+function playNextVideo() {
+  const run = cycleRun;
+  fetch("/api/videos", { cache: "no-store" })
+    .then(res => res.json())
+    .then(data => data.videos)
+    .catch(() => [])
+    .then(videos => {
+      if (run !== cycleRun || !stage.classList.contains("hidden")) return;
+      if (document.getElementById("leaderboard").classList.contains("hidden")) return;
+      // nothing uploaded yet: stay on the leaderboard and look again next turn
+      if (!videos.length) {
+        startVideoCycle();
+        return;
+      }
+      const video = videos[videoTurn % videos.length];
+      videoTurn++;
+      stage.classList.remove("hidden");
+      player.src = video.url;
+      player.muted = true;
+      videoLimitTimer = setTimeout(finishVideo, VIDEO_LIMIT_MS);
+      player.play().catch(err => {
+        console.error("Could not play the video:", err);
+        finishVideo();
+      });
+    });
+}
+
+function hideVideo() {
+  clearTimeout(videoLimitTimer);
+  if (stage.classList.contains("hidden")) return false;
+  stage.classList.add("hidden");
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  return true;
+}
+
+function finishVideo() {
+  if (hideVideo()) startVideoCycle();
+}
+
+player.addEventListener("ended", finishVideo);
+player.addEventListener("error", () => {
+  console.error("The video couldn't be played:", player.error);
+  finishVideo();
+});
+// someone walking up and touching the screen gets the leaderboard back
+stage.addEventListener("pointerdown", finishVideo);
+
+// if nobody touches the home screen for a minute, it opens the leaderboard
+const IDLE_MS = 60 * 1000;
+let idleTimer = null;
+
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  if (document.getElementById("home-view").classList.contains("hidden")) return;
+  idleTimer = setTimeout(() => navigateTo("leaderboard"), IDLE_MS);
+}
+
+["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "input", "change"].forEach(name => {
+  document.addEventListener(name, resetIdleTimer, { passive: true });
+});
+
+function navigateTo(targetView) {
+  cycleRun++;
+  clearTimeout(cycleTimer);
+  hideVideo();
+  document.getElementById("home-view").classList.add("hidden");
+  document.getElementById("leaderboard").classList.add("hidden");
+  document.getElementById("admin-gate").classList.add("hidden");
+  document.getElementById("admin-view").classList.add("hidden");
+
+  document.getElementById("refresh-button").classList.add("hidden");
+  document.getElementById("home-button").classList.add("hidden");
+
+  if (targetView === "home") {
+    document.getElementById("home-view").classList.remove("hidden");
+  }
+  else if (targetView === "leaderboard") {
+    document.getElementById("leaderboard").classList.remove("hidden");
+    document.getElementById("refresh-button").classList.remove("hidden");
+    document.getElementById("home-button").classList.remove("hidden");
+    renderLeaderboard();
+    loadFromFirebase();
+    loadMenu();
+    startVideoCycle();
+  }
+  else if (targetView === "admin-gate") {
+    document.getElementById("admin-gate").classList.remove("hidden");
+    document.getElementById("home-button").classList.remove("hidden");
+    document.getElementById("admin-pwd-input").value = "";
+    document.getElementById("admin-pwd-error").classList.add("hidden");
+    document.getElementById("admin-pwd-input").focus();
+  }
+  else if (targetView === "admin") {
+    document.getElementById("admin-view").classList.remove("hidden");
+    document.getElementById("home-button").classList.remove("hidden");
+
+    teams.forEach(t => {
+      document.getElementById(`admin-${t.id}`).value = "";
+      document.getElementById(`admin-${t.id}-note`).value = t.note || "";
+      showCurrent(t);
+    });
+    document.getElementById("menu-file").value = "";
+    showUploadResult("", false);
+    loadMenu();
+    document.getElementById("video-file").value = "";
+    showVideoResult("", false);
+    loadVideoList();
+  }
+  window.scrollTo(0, 0);
+  resetIdleTimer();
+}
+
+// app.py checks the password, so it never has to be in this page
+function verifyAdminAccess() {
+  const error = document.getElementById("admin-pwd-error");
+  fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: document.getElementById("admin-pwd-input").value })
+  }).then(res => {
+    if (res.ok) {
+      navigateTo("admin");
+      loadFromFirebase(() => {
+        teams.forEach(t => {
+          document.getElementById(`admin-${t.id}-note`).value = t.note || "";
+          showCurrent(t);
+        });
+      });
+      return;
+    }
+    error.textContent = res.status === 429
+      ? "Too many tries. Wait a minute and try again."
+      : "Incorrect password. Try again.";
+    error.classList.remove("hidden");
+  }).catch(err => {
+    console.error("Could not reach the server:", err);
+    error.textContent = "Can't reach the server. Check the connection and try again.";
+    error.classList.remove("hidden");
+  });
+}
+
+document.getElementById("admin-pwd-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") verifyAdminAccess();
+});
+
+teams.forEach(t => {
+  document.getElementById(`admin-${t.id}`).addEventListener("input", () => showCurrent(t));
+});
+
+function saveScores() {
+  teams.forEach(t => {
+    const rawVal = document.getElementById(`admin-${t.id}`).value.trim();
+    if (rawVal !== "") {
+      const change = parseFloat(rawVal);
+      if (!isNaN(change)) t.score += change;
+    }
+    t.note = document.getElementById(`admin-${t.id}-note`).value.trim();
+  });
+
+  saveToFirebase()
+    .then(() => showToast("Scores published"))
+    .catch(err => {
+      console.error("Could not save scores:", err);
+      showToast(err.status === 401
+        ? "Your admin sign-in expired. Sign in again and republish."
+        : "Couldn't publish scores. Check the connection and try again.");
+      // the totals above were changed locally, so put back what's really saved
+      loadFromFirebase();
+    });
+  navigateTo("leaderboard");
+}
+
+const modeSelect = document.getElementById("mode-toggle");
+
+function applyMode(mode) {
+  currentMode = mode;
+  document.body.classList.remove("dark", "christmas", "arcade", "hype", "halloween", "pumpkin");
+  stopParticles();
+
+  if (mode !== "light") document.body.classList.add(mode);
+  modeSelect.value = mode;
+
+  if (mode !== "light" && mode !== "dark" && !reduceMotion.matches) {
+    startParticles();
+  }
+
+  renderLeaderboard();
+}
+
+// starts on light or dark to match the device, and keeps following it
+// until someone picks a theme themselves
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+let themePicked = false;
+
+modeSelect.addEventListener("change", () => {
+  themePicked = true;
+  applyMode(modeSelect.value);
+});
+systemDark.addEventListener("change", () => {
+  if (!themePicked) applyMode(systemDark.matches ? "dark" : "light");
+});
+reduceMotion.addEventListener("change", () => applyMode(currentMode));
+
+// Background particles: snow (christmas), rising pixels (arcade),
+// gold confetti (hype), bats (both halloween themes)
+const canvas = document.getElementById("snow-canvas");
+const ctx = canvas.getContext("2d");
+let cw = 0, ch = 0;
+let particles = [];
+let animFrame = null;
+
+function resize() {
+  cw = canvas.width = window.innerWidth;
+  ch = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+function createParticle() {
+  if (currentMode === "hype") {
+    const colors = ["#ffaa00", "#ffd700", "#ff5500", "#ffe680", "#ffffff"];
+    return {
+      x: Math.random() * cw,
+      y: Math.random() * -ch,
+      w: Math.random() * 6 + 5,
+      h: Math.random() * 4 + 8,
+      speed: Math.random() * 3 + 2,
+      drift: (Math.random() - 0.5) * 1.5,
+      rotation: Math.random() * 360,
+      rotSpeed: Math.random() * 4 - 2,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    };
+  } else if (currentMode === "halloween" || currentMode === "pumpkin") {
+    return {
+      x: Math.random() * cw,
+      y: Math.random() * ch,
+      size: Math.random() * 10 + 8,
+      speed: Math.random() * 1.2 + 0.6,
+      flap: Math.random() * Math.PI * 2,
+      bob: Math.random() * Math.PI * 2,
+      // all black on the orange theme, some purple on the dark one
+      color: currentMode === "pumpkin" || Math.random() > 0.25 ? "#06030a" : "#4a2a6b"
+    };
+  } else if (currentMode === "arcade") {
+    return {
+      x: Math.random() * cw,
+      y: ch + (Math.random() * ch * 0.2),
+      size: Math.random() * 5 + 4,
+      speed: -(Math.random() * 1.5 + 0.5),
+      drift: (Math.random() - 0.5) * 0.3,
+      color: Math.random() > 0.5 ? "#00ff66" : "#00ffff"
+    };
+  } else {
+    return {
+      x: Math.random() * cw,
+      y: Math.random() * -ch * 0.2,
+      size: Math.random() * 3 + 1.5,
+      speed: Math.random() * 2 + 1,
+      drift: (Math.random() - 0.5) * 0.8,
+      color: "white"
+    };
+  }
+}
+
+function updateParticles() {
+  ctx.clearRect(0, 0, cw, ch);
+
+  for (const p of particles) {
+    if (currentMode === "hype") {
+      p.y += p.speed;
+      p.x += p.drift;
+      p.rotation += p.rotSpeed;
+      if (p.y > ch) { p.y = -20; p.x = Math.random() * cw; }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+      continue;
+    }
+
+    if (currentMode === "halloween" || currentMode === "pumpkin") {
+      p.x += p.speed;
+      p.flap += 0.3;
+      p.bob += 0.02;
+      p.y += Math.sin(p.bob) * 0.5;
+      if (p.x > cw + 30) { p.x = -30; p.y = Math.random() * ch; }
+      drawBat(p);
+      continue;
+    }
+
+    p.x += p.drift;
+    p.y += p.speed;
+
+    if (currentMode === "arcade") {
+      if (p.y < -10) { p.y = ch + 10; p.x = Math.random() * cw; }
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    } else {
+      if (p.y > ch) { p.y = -10; p.x = Math.random() * cw; }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+    }
+  }
+
+  animFrame = requestAnimationFrame(updateParticles);
+}
+
+// a body and two curved wings, wing tips go up and down with p.flap
+function drawBat(p) {
+  const s = p.size;
+  const tip = Math.sin(p.flap) * s * 0.6;
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y - s * 0.2);
+  ctx.quadraticCurveTo(p.x - s * 0.6, p.y - s * 0.5 - tip, p.x - s * 1.3, p.y - tip);
+  ctx.quadraticCurveTo(p.x - s * 0.7, p.y + s * 0.05, p.x, p.y + s * 0.35);
+  ctx.quadraticCurveTo(p.x + s * 0.7, p.y + s * 0.05, p.x + s * 1.3, p.y - tip);
+  ctx.quadraticCurveTo(p.x + s * 0.6, p.y - s * 0.5 - tip, p.x, p.y - s * 0.2);
+  ctx.fill();
+}
+
+function startParticles() {
+  particles = [];
+  const counts = { christmas: 400, arcade: 150, hype: 150, halloween: 35, pumpkin: 35 };
+  const count = counts[currentMode];
+  for (let i = 0; i < count; i++) particles.push(createParticle());
+  if (!animFrame) animFrame = requestAnimationFrame(updateParticles);
+}
+
+function stopParticles() {
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  particles = [];
+  ctx.clearRect(0, 0, cw, ch);
+}
+
+loadFromFirebase();
+applyMode(systemDark.matches ? "dark" : "light");
+navigateTo("home");
+</script>
+
+</body>
+</html>
